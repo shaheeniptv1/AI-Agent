@@ -1,11 +1,26 @@
 """Concurrent implementation for the Windows verification gate.
 
-Errors.cmd remains the public entry point.  Keeping orchestration in Python avoids
-Batch's fragile process synchronization while preserving the independent,
-check-only validations required by the project. All seven checks (mypy, ruff
-check, ruff format, smoke, pyflakes, syntax, pytest) run concurrently against
-the project's actual layout: ``src/`` modules, the ``main.pyw`` entry point,
-``tests/`` and this gate file itself.
+Errors.cmd remains the public entry point.  Keeping orchestration in Python
+avoids Batch's fragile process synchronization while preserving the
+independent, check-only validations required by the project. All checks
+(mypy, ruff check, ruff format, pyflakes, syntax, pytest) run concurrently
+against the project's actual layout: ``src/`` modules, the ``main.pyw``
+entry point, and the ``src/test_*.py`` suite.
+
+The gate is Python-version-agnostic: it invokes every tool against
+``sys.executable`` (the interpreter that launched Errors.py), so running it
+with ``python3.14`` exercises mypy/ruff/pytest installed for that
+interpreter. The only hard requirement is that the active interpreter have
+those tools importable (``pip install -e ".[dev]"``).
+
+Smoke check
+-----------
+The original gate imported a ``StreamTestHarvester`` from a different
+project; this repo's entry point is ``main.pyw`` -> ``src.app``
+(``MainWindow``, a PySide6 ``QApplication``). The smoke step therefore
+imports the real entry module and constructs ``MainWindow`` under the
+offscreen Qt platform (``QT_QPA_PLATFORM=offscreen``) so it validates
+startup without a display — required on headless 3.14 CI.
 """
 
 from __future__ import annotations
@@ -88,32 +103,28 @@ def _checks(root: Path) -> tuple[Check, ...]:
     python = sys.executable
     # Headless GUI smoke: import the real entry point via an explicit file
     # spec (``import main`` would miss ``.pyw`` on non-Windows), then
-    # instantiate the app and pump the event loop once. Catches import
-    # errors, missing mixin attributes and other startup NameErrors.
+    # construct the main window under the offscreen Qt platform. Catches
+    # import errors, missing mixin attributes and other startup NameErrors
+    # without requiring a display (required on headless 3.14 runners).
     smoke_code = (
-        "import importlib.util, sys, tkinter as tk; "
+        "import importlib.util, os, sys; "
+        "os.environ.setdefault('QT_QPA_PLATFORM', 'offscreen'); "
         "sys.path.insert(0, 'src'); "
         "s = importlib.util.spec_from_file_location('main', 'main.pyw'); "
         "m = importlib.util.module_from_spec(s); "
+        # Register in sys.modules before exec: Python 3.14 dataclass/inspect "
+        # introspection looks the module up by name, so an unregistered "
+        # module raises AttributeError on @dataclass classes it defines."
+        "sys.modules['main'] = m; "
         "s.loader.exec_module(m); "
-        "r = tk.Tk(); "
-        "m.StreamTestHarvester(r); "
-        "r.update(); "
-        "r.destroy()"
+        "win = m.MainWindow(); "
+        "win.show(); "
+        "win.close()"
     )
-    src_modules = (
-        "src/constants.py",
-        "src/extraction.py",
-        "src/checker.py",
-        "src/theme.py",
-        "src/gui.py",
-        "src/harvest.py",
-        "src/checker_ui.py",
-        "src/renderer.py",
-        "src/actions.py",
-        "src/history.py",
-        "src/settings_ui.py",
-        "src/app.py",
+    # Real source modules present in this repo (non-test). py_compile is the
+    # syntax gate; mypy already lints app.py which transitively covers them.
+    src_modules = tuple(
+        sorted(str(p.relative_to(root)) for p in (root / "src").glob("*.py") if not p.name.startswith("test_"))
     )
     return (
         Check(
@@ -151,7 +162,14 @@ def _checks(root: Path) -> tuple[Check, ...]:
         ),
         Check(
             "pyflakes",
-            (python, "-m", "pyflakes", "src", "tests", "main.pyw", "Errors.py"),
+            (
+                python,
+                "-m",
+                "pyflakes",
+                "src",
+                "main.pyw",
+                "Errors.py",
+            ),
             "## pyflakes ================================================",
         ),
         Check(
@@ -161,7 +179,14 @@ def _checks(root: Path) -> tuple[Check, ...]:
         ),
         Check(
             "pytest",
-            (python, "-m", "pytest", "-q", "tests", *_pytest_extra_args()),
+            (
+                python,
+                "-m",
+                "pytest",
+                "-q",
+                "src",
+                *_pytest_extra_args(),
+            ),
             "## pytest ==================================================",
         ),
     )
@@ -401,6 +426,7 @@ def _report(root: Path, results: Sequence[Result], started_at: datetime) -> None
         "",
         f"Generated: {started_at.strftime('%Y-%m-%d %H:%M:%S')}",
         f"Root:      {root}",
+        f"Interpreter: {sys.executable} ({sys.version.split()[0]})",
         "",
         "## Summary",
         "",
