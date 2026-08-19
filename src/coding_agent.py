@@ -303,6 +303,12 @@ class WorkspaceTools:
 
     def replace_in_file(self, path: str, old: str, new: str) -> ToolResult:
         try:
+            if old == "":
+                return ToolResult(
+                    False,
+                    "replace_in_file requires a non-empty 'old' string; "
+                    "refusing to insert text at every position.",
+                )
             target = self.resolve(path)
             if self._is_binary(target):
                 return ToolResult(False, f"Binary file; cannot edit as text: {path}")

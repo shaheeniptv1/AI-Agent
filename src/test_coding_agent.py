@@ -40,6 +40,16 @@ def test_replace_in_file(tmp_path: Path):
     assert tools.read_file("a.txt").output == "new new"
 
 
+def test_replace_in_file_rejects_empty_old(tmp_path: Path):
+    """An empty 'old' would make str.replace insert text between every char."""
+    tools = WorkspaceTools(tmp_path)
+    tools.write_file("a.txt", "keep this intact")
+    result = tools.replace_in_file("a.txt", "", "INJECTED")
+    assert not result.ok
+    # The original content must be untouched.
+    assert tools.read_file("a.txt").output == "keep this intact"
+
+
 class FakeModel:
     def __init__(self):
         self.calls = 0
