@@ -7,6 +7,7 @@ import os
 import re
 import shlex
 import subprocess
+import sys
 import time
 from datetime import datetime, timezone
 from dataclasses import dataclass
@@ -290,6 +291,13 @@ class WorkspaceTools:
     def write_file(self, path: str, content: str) -> ToolResult:
         try:
             target = self.resolve(path)
+            # Refuse to overwrite a binary file with text: that would corrupt
+            # images, pickles, etc. The model should edit text files only.
+            if target.exists() and self._is_binary(target):
+                return ToolResult(
+                    False,
+                    f"Refusing to overwrite binary file with text: {path}",
+                )
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_text(content, encoding="utf-8")
             return ToolResult(True, f"Wrote {len(content)} characters to {path}")
@@ -330,7 +338,27 @@ class WorkspaceTools:
 
     def run_command(self, command: str) -> ToolResult:
         try:
-            args = shlex.split(command, posix=True)
+            # Tokenize the command into argv. On Windows, shlex's posix mode
+            # treats backslashes as escapes and strips quotes, which mangles
+            # native Windows paths (e.g. dir "C:\foo"). We split with
+            # posix=False (backslashes stay literal) and then strip a single
+            # pair of surrounding quotes from each token, preserving the
+            # quote-stripping behavior users expect while keeping Windows
+            # paths intact. Off-Windows keeps the original posix behavior.
+            is_windows = sys.platform == "win32"
+
+            def _split(cmd: str) -> list[str]:
+                tokens = shlex.split(cmd, posix=not is_windows)
+                if not is_windows:
+                    return tokens
+                cleaned: list[str] = []
+                for tok in tokens:
+                    if len(tok) >= 2 and tok[0] == tok[-1] and tok[0] in ("'", '"'):
+                        tok = tok[1:-1]
+                    cleaned.append(tok)
+                return cleaned
+
+            args = _split(command)
             if not args:
                 return ToolResult(False, "Empty command")
             completed = subprocess.run(

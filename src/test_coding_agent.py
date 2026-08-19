@@ -256,6 +256,21 @@ def test_run_command_splits_quoted_args(tmp_path: Path):
     assert "hello world" in result.output
 
 
+def test_run_command_preserves_windows_backslash_paths(tmp_path: Path):
+    """On Windows, backslashes in paths must survive tokenization.
+
+    A naive posix split turns C:\\foo into C:foo (backslash as escape), breaking
+    native commands. This test is only meaningful on Windows but harmless
+    elsewhere (it just checks the argument round-trips through argv).
+    """
+    tools = WorkspaceTools(tmp_path)
+    script = "import sys; print(sys.argv[1])"
+    winpath = "C:\\temp\\my folder\\input.txt"
+    result = tools.run_command(f'"{sys.executable}" -c "{script}" "{winpath}"')
+    assert result.ok
+    assert winpath in result.output
+
+
 class RetryModel:
     def __init__(self):
         self.calls = 0
