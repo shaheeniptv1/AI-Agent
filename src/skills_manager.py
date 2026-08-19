@@ -225,7 +225,15 @@ class SkillsManager:
         )
 
     def is_git_repo(self) -> bool:
-        """True when the skills directory lives inside a git repository."""
+        """True when the skills directory lives inside a git repository.
+
+        Returns False (without shelling out) when the skills directory does
+        not yet exist, so callers that run before the directory is created
+        (e.g. the skills UI on first launch) don't crash with a
+        platform-specific error from subprocess failing to set a missing cwd.
+        """
+        if not self.skills_dir.is_dir():
+            return False
         return self._git("rev-parse", "--is-inside-work-tree").returncode == 0
 
     def git_status(self) -> str:

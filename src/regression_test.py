@@ -257,11 +257,13 @@ def run_regression(
 
 def format_report(report: dict[str, Any]) -> str:
     """Human-readable per-case summary of a regression report."""
+    threshold_suffix = ""
+    if report.get("mode") == "similar":
+        threshold_suffix = f" (threshold {report.get('threshold')})"
     lines = [
         f"Score: {report.get('score', 0)}/100  "
         f"({report.get('passed', 0)}/{report.get('total', 0)} cases passed)",
-        f"Match mode: {report.get('mode')}"
-        f"{'' if report.get('mode') != 'similar' else f' (threshold {report.get('threshold')})'}",
+        f"Match mode: {report.get('mode')}{threshold_suffix}",
         "",
     ]
     for case in report.get("cases", []):

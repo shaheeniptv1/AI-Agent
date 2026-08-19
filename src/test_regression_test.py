@@ -200,6 +200,21 @@ def test_format_report_shows_cases():
     assert "mismatch" in text
 
 
+def test_format_report_similar_mode_includes_threshold():
+    # Regression guard for the nested-f-string SyntaxError that previously
+    # broke importing src.regression_test (and thus src.app) on Python 3.12+.
+    report = {
+        "score": 90,
+        "passed": 2,
+        "total": 2,
+        "mode": "similar",
+        "threshold": 0.85,
+        "cases": [{"prompt": "p1", "passed": True, "reason": None}],
+    }
+    text = format_report(report)
+    assert "Match mode: similar (threshold 0.85)" in text
+
+
 def test_regression_history_roundtrip(tmp_path):
     path = tmp_path / "regression.json"
     history = RegressionHistory(path)

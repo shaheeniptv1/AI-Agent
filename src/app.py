@@ -149,6 +149,21 @@ try:
         installed_names,
         load_registry,
     )
+
+    MCP_AVAILABLE = True
+except ImportError:
+    MCP_AVAILABLE = False
+    MCPClient = None  # type: ignore[assignment,misc]
+    create_mcp_client = None  # type: ignore[assignment,misc]
+    fetch_remote_registry = None  # type: ignore[assignment,misc]
+    install_to_config = None  # type: ignore[assignment,misc]
+    installed_names = None  # type: ignore[assignment,misc]
+    load_registry = None  # type: ignore[assignment,misc]
+
+# Skills are independent of MCP: keep them available even when the optional
+# `mcp` package is not installed, so the skills manager and marketplace still
+# work.
+try:
     from src.skills_manager import Skill, SkillsManager, remove_skill_dir
     from src.skill_marketplace import (
         install_skill,
@@ -156,13 +171,15 @@ try:
         load_skill_registry,
     )
 
-    MCP_AVAILABLE = True
+    SKILLS_AVAILABLE = True
 except ImportError:
-    MCP_AVAILABLE = False
-    MCPClient = None  # type: ignore[assignment,misc]
+    SKILLS_AVAILABLE = False
     Skill = None  # type: ignore[assignment,misc]
     SkillsManager = None  # type: ignore[assignment,misc]
     remove_skill_dir = None  # type: ignore[assignment,misc]
+    install_skill = None  # type: ignore[assignment,misc]
+    installed_skills = None  # type: ignore[assignment,misc]
+    load_skill_registry = None  # type: ignore[assignment,misc]
 
 APP_DIR = Path(__file__).resolve().parent.parent
 APP_NAME = "AI-Agent"
