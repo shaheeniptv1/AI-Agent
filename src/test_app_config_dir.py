@@ -261,6 +261,55 @@ def test_migrate_legacy_data_noop_when_same_dir(
     assert list(tmp_path.iterdir()) == []
 
 
+def test_migrate_legacy_appname_copies_old_folder(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    # Old config lives under %APPDATA%/ShaheenCodeingAgent; new target is AI-Agent.
+    old_dir = tmp_path / "Roaming" / "ShaheenCodeingAgent"
+    old_dir.mkdir(parents=True)
+    (old_dir / "app_state.json").write_text(
+        '{"history": [], "model_path": "x"}', encoding="utf-8"
+    )
+    (old_dir / "models").mkdir()
+    (old_dir / "models" / "coder.gguf").write_bytes(b"gguf")
+
+    new_dir = tmp_path / "Roaming" / "AI-Agent"
+    monkeypatch.setenv("APPDATA", str(tmp_path / "Roaming"))
+    monkeypatch.setattr(app_module, "CONFIG_DIR", new_dir)
+    monkeypatch.setattr(app_module, "APP_DIR", tmp_path / "app")
+
+    app_module._migrate_legacy_appname()
+
+    assert (new_dir / "app_state.json").read_text(encoding="utf-8") == (
+        '{"history": [], "model_path": "x"}'
+    )
+    assert (new_dir / "models" / "coder.gguf").read_bytes() == b"gguf"
+    # Old folder is emptied (moved on same volume), never duplicated.
+    assert not (old_dir / "app_state.json").exists()
+
+
+def test_migrate_legacy_appname_never_overwrites(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    old_dir = tmp_path / "Roaming" / "ShaheenCodeingAgent"
+    old_dir.mkdir(parents=True)
+    (old_dir / "app_state.json").write_text("old", encoding="utf-8")
+
+    new_dir = tmp_path / "Roaming" / "AI-Agent"
+    new_dir.mkdir(parents=True)
+    (new_dir / "app_state.json").write_text("new", encoding="utf-8")
+
+    monkeypatch.setenv("APPDATA", str(tmp_path / "Roaming"))
+    monkeypatch.setattr(app_module, "CONFIG_DIR", new_dir)
+    monkeypatch.setattr(app_module, "APP_DIR", tmp_path / "app")
+
+    app_module._migrate_legacy_appname()
+
+    # Existing new file wins; re-run is a harmless no-op.
+    assert (new_dir / "app_state.json").read_text(encoding="utf-8") == "new"
+    assert (old_dir / "app_state.json").exists()
+
+
 def test_install_to_config_creates_missing_dir(tmp_path: Path) -> None:
     from src.mcp_marketplace import install_to_config
 

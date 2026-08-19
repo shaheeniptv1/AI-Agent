@@ -263,6 +263,81 @@ _LEGACY_CONFIG_FILES = (
 )
 
 
+def _legacy_appname_dirs() -> list[Path]:
+    """Candidate per-user directories from the old ``ShaheenCodeingAgent`` name.
+
+    The app was renamed to ``AI-Agent``; settings/data previously lived under a
+    per-user folder named ``ShaheenCodeingAgent``. Return every plausible old
+    location (config + data) so they can be migrated once into the new
+    ``AI-Agent`` directory. Detection uses the literal old name, not the
+    current ``APP_NAME``, so it still resolves after the rename.
+    """
+    import getpass
+
+    dirs: list[Path] = []
+    if sys.platform == "win32":
+        for env in ("APPDATA", "LOCALAPPDATA"):
+            base = os.environ.get(env)
+            if base:
+                dirs.append(Path(base) / "ShaheenCodeingAgent")
+    elif sys.platform == "darwin":
+        home = os.environ.get("HOME") or (f"/Users/{getpass.getuser()}")
+        dirs.append(Path(home) / "Library" / "Application Support" / "ShaheenCodeingAgent")
+    else:
+        home = os.environ.get("HOME")
+        if home:
+            for base in (
+                os.environ.get("XDG_CONFIG_HOME"),
+                os.environ.get("XDG_DATA_HOME"),
+                None,
+            ):
+                if base:
+                    dirs.append(Path(base) / "ShaheenCodeingAgent")
+                else:
+                    dirs.append(Path(home) / ".config" / "ShaheenCodeingAgent")
+                    dirs.append(Path(home) / ".local" / "share" / "ShaheenCodeingAgent")
+    return dirs
+
+
+def _migrate_legacy_appname() -> None:
+    """One-time copy of settings/data from the old app-name folder.
+
+    The app was renamed ``ShaheenCodeingAgent`` -> ``AI-Agent``. Config and
+    data now share ``AppData\\Roaming\\AI-Agent``. Copy any files/subfolders
+    from the old per-user ``ShaheenCodeingAgent`` directory into the new
+    ``AI-Agent`` directory. The copy is non-destructive: files already present
+    in the new location are never overwritten, so re-running is a harmless
+    no-op. Per-folder metadata (e.g. large ``models``) is moved rather than
+    copied when the source is on the same volume, to avoid doubling disk use.
+    """
+    target = CONFIG_DIR  # config and data now share this Roaming location
+    if target == APP_DIR:
+        return
+    for old_dir in _legacy_appname_dirs():
+        if old_dir == target or not old_dir.is_dir():
+            continue
+        try:
+            target.mkdir(parents=True, exist_ok=True)
+        except OSError:
+            continue
+        for item in sorted(old_dir.iterdir()):
+            dst = target / item.name
+            if dst.exists():
+                continue
+            try:
+                # Move on the same filesystem (cheap, frees the old copy);
+                # fall back to copy across volumes.
+                shutil.move(str(item), str(dst))
+            except OSError:
+                try:
+                    if item.is_dir():
+                        shutil.copytree(str(item), str(dst))
+                    else:
+                        shutil.copy2(str(item), str(dst))
+                except OSError:
+                    pass
+
+
 def _migrate_legacy_config() -> None:
     """Copy settings from the old app-directory location into CONFIG_DIR.
 
@@ -7261,7 +7336,10 @@ def main() -> int:
     # First launch on a new location: pull any existing settings from the
     # old app-directory location into the per-user config directory, and move
     # the default models/workspace folders into the per-user data directory,
-    # before the window loads its state.
+    # before the window loads its state. The old app-name folder
+    # (ShaheenCodeingAgent) is migrated into AI-Agent first so renamed installs
+    # keep their history, credentials and models.
+    _migrate_legacy_appname()
     _migrate_legacy_config()
     _migrate_legacy_data()
     # Validate config files early to catch corruption before the UI loads.
