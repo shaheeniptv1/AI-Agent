@@ -24,3 +24,11 @@ tree-sitter-python>=0.21.0
 
 # Tests
 pytest>=8,<10
+
+# Development / verification tooling (used by Errors.py gate)
+# Install with: pip install -e ".[dev]"
+[dev]
+ruff>=0.6,<1
+mypy>=1.10,<2
+pyflakes>=3.2,<4
+pytest>=8,<10
