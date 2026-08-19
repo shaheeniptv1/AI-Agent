@@ -81,7 +81,6 @@ def test_installed_names_tolerates_bad_json(tmp_path):
 
 def test_fetch_remote_registry_against_local_server():
     import threading
-
     from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
     payload = {

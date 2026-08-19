@@ -8,7 +8,6 @@ qtbot = pytest.importorskip("pytestqt")
 
 from conftest import make_window
 
-
 ProviderEditDialog = pytest.importorskip("src.app").ProviderEditDialog
 
 

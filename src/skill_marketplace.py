@@ -8,7 +8,7 @@ content (frontmatter + body) so installing just writes one file into
 from __future__ import annotations
 
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 from src.skills_manager import install_skill_file
 
@@ -19,12 +19,12 @@ def _skill(
     description: str,
     body: str,
     *,
-    requires_tools: List[str] | None = None,
-    requires_servers: List[str] | None = None,
-    parameters: List[Dict[str, Any]] | None = None,
+    requires_tools: list[str] | None = None,
+    requires_servers: list[str] | None = None,
+    parameters: list[dict[str, Any]] | None = None,
     version: str = "1.0.0",
-) -> Dict[str, Any]:
-    meta: Dict[str, Any] = {
+) -> dict[str, Any]:
+    meta: dict[str, Any] = {
         "description": description,
         "triggers": [],
         "version": version,
@@ -45,7 +45,7 @@ def _skill(
     return {"name": name, "title": title, "description": description, "content": content}
 
 
-CURATED: List[Dict[str, Any]] = [
+CURATED: list[dict[str, Any]] = [
     _skill(
         "code-review",
         "Code Review",
@@ -139,12 +139,12 @@ user asked for.
 ]
 
 
-def load_skill_registry() -> List[Dict[str, Any]]:
+def load_skill_registry() -> list[dict[str, Any]]:
     """Return the bundled curated skill registry."""
     return [dict(entry) for entry in CURATED]
 
 
-def installed_skills(skills_dir: str | Path) -> List[str]:
+def installed_skills(skills_dir: str | Path) -> list[str]:
     """Names of skills already present in the skills directory."""
     base = Path(skills_dir)
     if not base.exists():
@@ -156,7 +156,7 @@ def installed_skills(skills_dir: str | Path) -> List[str]:
 
 def install_skill(
     skills_dir: str | Path,
-    entry: Dict[str, Any],
+    entry: dict[str, Any],
     *,
     overwrite: bool = False,
 ) -> bool:

@@ -6,7 +6,7 @@ import pytest
 
 qtbot = pytest.importorskip("pytestqt")
 
-from src.app import MainWindow, ScriptingConsoleDialog  # noqa: E402
+from src.app import MainWindow, ScriptingConsoleDialog
 
 
 @pytest.fixture

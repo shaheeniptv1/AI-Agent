@@ -5,9 +5,9 @@ import os
 import re
 import threading
 import time
+from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterator
 
 SKIP_DIRS = {".git", ".venv", "venv", "__pycache__", "node_modules"}
 

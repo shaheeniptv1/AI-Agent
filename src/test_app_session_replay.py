@@ -7,7 +7,7 @@ import pytest
 
 qtbot = pytest.importorskip("pytestqt")
 
-from src.app import MainWindow, SessionReplayDialog  # noqa: E402
+from src.app import MainWindow, SessionReplayDialog
 
 
 @pytest.fixture

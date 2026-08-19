@@ -13,8 +13,9 @@ import json
 import os
 import re
 import subprocess
+from collections.abc import Iterable
 from pathlib import Path
-from typing import Any, Iterable, Optional
+from typing import Any
 from urllib import request as urlrequest
 from urllib.error import HTTPError
 
@@ -25,7 +26,7 @@ _GITHUB_REMOTE_RE = re.compile(
 _PR_BODY_LIMIT = 8000
 
 
-def run_git(root: str | Path, *args: str, timeout: int = 10) -> Optional[str]:
+def run_git(root: str | Path, *args: str, timeout: int = 10) -> str | None:
     """Run a git command in ``root``; return trimmed stdout or None on failure."""
     try:
         completed = subprocess.run(
@@ -48,7 +49,7 @@ def run_git(root: str | Path, *args: str, timeout: int = 10) -> Optional[str]:
     return completed.stdout.strip() or None
 
 
-def parse_remote_url(remote: str) -> Optional[tuple[str, str]]:
+def parse_remote_url(remote: str) -> tuple[str, str] | None:
     """Extract (owner, repo) from an https/ssh GitHub remote URL."""
     match = _GITHUB_REMOTE_RE.search(remote.strip())
     if not match:
@@ -56,12 +57,12 @@ def parse_remote_url(remote: str) -> Optional[tuple[str, str]]:
     return match.group(1), match.group(2)
 
 
-def remote_url(root: str | Path) -> Optional[str]:
+def remote_url(root: str | Path) -> str | None:
     """The origin remote URL for a workspace, if any."""
     return run_git(root, "remote", "get-url", "origin")
 
 
-def current_branch(root: str | Path) -> Optional[str]:
+def current_branch(root: str | Path) -> str | None:
     """The checked-out branch name, or None outside a git repo."""
     branch = run_git(root, "rev-parse", "--abbrev-ref", "HEAD")
     if branch == "HEAD":  # detached checkout
@@ -84,7 +85,7 @@ def default_branch(root: str | Path) -> str:
 
 def draft_body(
     root: str | Path,
-    messages: Optional[Iterable[str]] = None,
+    messages: Iterable[str] | None = None,
     commit_count: int = 10,
 ) -> str:
     """Draft a PR description from the recent conversation and commits."""
@@ -111,8 +112,8 @@ def create_pull_request(
     body: str,
     head: str,
     base: str,
-    api_base: Optional[str] = None,
-    token: Optional[str] = None,
+    api_base: str | None = None,
+    token: str | None = None,
 ) -> dict[str, Any]:
     """Create a GitHub pull request via the REST API and return its metadata.
 

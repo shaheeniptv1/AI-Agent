@@ -16,10 +16,11 @@ from __future__ import annotations
 import json
 import re
 import time
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Iterator, Optional
+from typing import Any
 
 _SPEED_PROMPT_BASE = (
     "The craft of building reliable software grows from small, deliberate "
@@ -65,7 +66,7 @@ def _first_text(chunks: Iterator[dict[str, Any]]) -> str:
 
 def speed_benchmark(
     llm: Any,
-    prompt: Optional[str] = None,
+    prompt: str | None = None,
     max_tokens: int = 64,
 ) -> dict[str, Any]:
     """Measure load-independent speed metrics for a loaded model.
@@ -74,7 +75,7 @@ def speed_benchmark(
     model's own timings), wall-clock time to first token, and token counts.
     """
     prompt = prompt or _SPEED_PROMPT
-    first_token_s: Optional[float] = None
+    first_token_s: float | None = None
     started = time.monotonic()
     last_tick = started
 
@@ -187,7 +188,7 @@ def quality_benchmark(
     llm: Any,
     temperature: float = 0.0,
     max_tokens: int = 128,
-    progress: Optional[Callable[[str], None]] = None,
+    progress: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
     """Run the deterministic quality samples against ``llm`` and score them."""
     results: list[dict[str, Any]] = []
@@ -227,7 +228,7 @@ def run_benchmark(
     context_size: int = 8192,
     gpu_layers: int = 0,
     temperature: float = 0.0,
-    progress: Optional[Callable[[str], None]] = None,
+    progress: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
     """Load a GGUF model and run the full speed + quality benchmark.
 

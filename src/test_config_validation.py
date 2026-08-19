@@ -4,7 +4,6 @@ import json
 from pathlib import Path
 
 import pytest
-
 from pydantic import ValidationError
 
 from src.config_validation import (
@@ -16,7 +15,6 @@ from src.config_validation import (
     validate_cloud_credentials,
     validate_mcp_config,
 )
-
 
 # --- AppState field validators ------------------------------------------------
 
@@ -77,7 +75,7 @@ def test_app_state_defaults_when_empty() -> None:
 
 def test_app_state_allows_extra_keys() -> None:
     # extra="allow" keeps forward compatibility with new fields.
-    state = AppState(**{"models_dir": "/m", "future_field": 123})
+    state = AppState(models_dir="/m", future_field=123)
     assert state.models_dir == "/m"
     assert state.model_dump()["future_field"] == 123
 

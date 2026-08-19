@@ -1,7 +1,6 @@
 import sys
 from types import SimpleNamespace
 
-
 from src.benchmark import (
     BenchmarkHistory,
     format_speed,

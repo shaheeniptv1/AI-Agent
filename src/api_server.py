@@ -67,9 +67,10 @@ import queue
 import socket
 import struct
 import threading
+from collections.abc import Callable, Iterator
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
-from typing import Any, Callable, Iterator
+from typing import Any
 from urllib.parse import urlparse
 
 from src.cloud_model import CloudChatModel
@@ -154,7 +155,7 @@ class WebSocketConnection:
         self._closed = False
 
     @staticmethod
-    def accept(sock: socket.socket, key: str) -> "WebSocketConnection":
+    def accept(sock: socket.socket, key: str) -> WebSocketConnection:
         response = (
             "HTTP/1.1 101 Switching Protocols\r\n"
             "Upgrade: websocket\r\n"
@@ -298,7 +299,7 @@ class _BaseHandler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
 
     @property
-    def api_server(self) -> "AgentAPIServer":
+    def api_server(self) -> AgentAPIServer:
         """The owning AgentAPIServer (BaseHTTPRequestHandler sets ``self.server``
         to the raw ThreadingHTTPServer, so we reach the API server through the
         ``api_server`` attribute attached at construction)."""
@@ -453,10 +454,10 @@ class AgentAPIServer:
         self._httpd.shutdown()
         self._httpd.server_close()
 
-    def __enter__(self) -> "AgentAPIServer":
+    def __enter__(self) -> AgentAPIServer:
         return self
 
-    def __exit__(self, *exc: Any) -> None:
+    def __exit__(self, *exc: object) -> None:
         self.shutdown()
 
     def describe_model(self) -> str:

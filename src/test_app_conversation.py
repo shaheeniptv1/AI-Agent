@@ -6,8 +6,8 @@ import pytest
 
 qtbot = pytest.importorskip("pytestqt")
 
-from conftest import make_window  # noqa: E402
-from src.app import _validate_chat_history  # noqa: E402
+from conftest import make_window
+from src.app import _validate_chat_history
 
 
 def test_validate_accepts_chat_session_format():

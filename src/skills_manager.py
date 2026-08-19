@@ -3,13 +3,13 @@ from __future__ import annotations
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 
 class Skill:
     """Represents a loaded skill with its metadata and content."""
 
-    def __init__(self, name: str, path: Path, content: str, metadata: Dict[str, Any]):
+    def __init__(self, name: str, path: Path, content: str, metadata: dict[str, Any]):
         self.name = name
         self.path = path
         self.content = content
@@ -20,7 +20,7 @@ class Skill:
         return self.metadata.get("description", "")
 
     @property
-    def triggers(self) -> List[str]:
+    def triggers(self) -> list[str]:
         return self.metadata.get("triggers", [])
 
     @property
@@ -28,15 +28,15 @@ class Skill:
         return str(self.metadata.get("version", "1.0.0"))
 
     @property
-    def required_tools(self) -> List[str]:
+    def required_tools(self) -> list[str]:
         return [str(t) for t in self.metadata.get("requires_tools", [])]
 
     @property
-    def required_servers(self) -> List[str]:
+    def required_servers(self) -> list[str]:
         return [str(s) for s in self.metadata.get("requires_servers", [])]
 
     @property
-    def parameters(self) -> List[Dict[str, Any]]:
+    def parameters(self) -> list[dict[str, Any]]:
         """Declared template parameters, each ``{name, description, default}``."""
         params = self.metadata.get("parameters", [])
         if not isinstance(params, list):
@@ -53,9 +53,9 @@ class Skill:
 
     def missing_dependencies(
         self,
-        available_tools: Optional[List[str]] = None,
-        available_servers: Optional[List[str]] = None,
-    ) -> Dict[str, List[str]]:
+        available_tools: list[str] | None = None,
+        available_servers: list[str] | None = None,
+    ) -> dict[str, list[str]]:
         """Unmet required tools/servers given what the agent has available."""
         available_tools = available_tools or []
         available_servers = available_servers or []
@@ -64,7 +64,7 @@ class Skill:
             "servers": [s for s in self.required_servers if s not in available_servers],
         }
 
-    def render(self, values: Dict[str, Any]) -> str:
+    def render(self, values: dict[str, Any]) -> str:
         """Substitute ``{{name}}`` placeholders in the content with values.
 
         Unfilled parameters are replaced with their declared default (or left
@@ -83,9 +83,9 @@ class SkillsManager:
 
     def __init__(self, skills_dir: str | Path = ".opencode/skills"):
         self.skills_dir = Path(skills_dir)
-        self.skills: Dict[str, Skill] = {}
+        self.skills: dict[str, Skill] = {}
 
-    def load_skills(self) -> Dict[str, Skill]:
+    def load_skills(self) -> dict[str, Skill]:
         """Load all skills from the skills directory."""
         self.skills.clear()
 
@@ -110,9 +110,9 @@ class SkillsManager:
 
         return self.skills
 
-    def _parse_metadata(self, content: str) -> Dict[str, Any]:
+    def _parse_metadata(self, content: str) -> dict[str, Any]:
         """Parse metadata from skill file (frontmatter or first section)."""
-        metadata: Dict[str, Any] = {"description": "", "triggers": []}
+        metadata: dict[str, Any] = {"description": "", "triggers": []}
 
         lines = content.split("\n")
         if lines and lines[0].startswith("---"):
@@ -140,11 +140,11 @@ class SkillsManager:
 
         return metadata
 
-    def get_skill(self, name: str) -> Optional[Skill]:
+    def get_skill(self, name: str) -> Skill | None:
         """Get a skill by name."""
         return self.skills.get(name)
 
-    def get_all_skills(self) -> List[Skill]:
+    def get_all_skills(self) -> list[Skill]:
         """Get all loaded skills."""
         return list(self.skills.values())
 
@@ -167,15 +167,15 @@ class SkillsManager:
         content: str = "",
         *,
         version: str = "1.0.0",
-        requires_tools: Optional[List[str]] = None,
-        requires_servers: Optional[List[str]] = None,
-        parameters: Optional[List[Dict[str, Any]]] = None,
+        requires_tools: list[str] | None = None,
+        requires_servers: list[str] | None = None,
+        parameters: list[dict[str, Any]] | None = None,
     ) -> Path:
         """Create a new skill with frontmatter metadata."""
         skill_dir = self.skills_dir / name
         skill_dir.mkdir(parents=True, exist_ok=True)
 
-        metadata: Dict[str, Any] = {
+        metadata: dict[str, Any] = {
             "description": description,
             "triggers": [],
             "version": version,
@@ -196,7 +196,7 @@ class SkillsManager:
         return skill_file
 
     @staticmethod
-    def _format_frontmatter(metadata: Dict[str, Any]) -> str:
+    def _format_frontmatter(metadata: dict[str, Any]) -> str:
         try:
             import yaml
 
@@ -207,7 +207,7 @@ class SkillsManager:
             )
         return f"---\n{body}\n---"
 
-    def render_skill(self, name: str, values: Dict[str, Any]) -> Optional[str]:
+    def render_skill(self, name: str, values: dict[str, Any]) -> str | None:
         """Render a skill's content with parameter values (None if unknown)."""
         skill = self.get_skill(name)
         return skill.render(values) if skill else None

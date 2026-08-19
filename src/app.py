@@ -20,20 +20,14 @@ try:
 except ImportError:
     psutil = None  # type: ignore[assignment]
 
-from src.config_validation import (
-    validate_app_state,
-    validate_cloud_credentials,
-    validate_mcp_config,
-)
-
 from PySide6.QtCore import (
     QEvent,
     QObject,
     QPointF,
     QRectF,
     QSize,
-    QThread,
     Qt,
+    QThread,
     QTimer,
     QUrl,
     Signal,
@@ -63,6 +57,7 @@ from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
     QDialog,
+    QDoubleSpinBox,
     QFileDialog,
     QFormLayout,
     QFrame,
@@ -81,30 +76,18 @@ from PySide6.QtWidgets import (
     QSpinBox,
     QSplitter,
     QStatusBar,
-    QTabWidget,
     QTableWidget,
     QTableWidgetItem,
+    QTabWidget,
     QTextEdit,
     QTreeWidget,
     QTreeWidgetItem,
     QVBoxLayout,
     QWidget,
-    QDoubleSpinBox,
 )
 
-from src.coding_agent import LocalCodingAgent, parse_tool_call
-from src.plugins import PluginManager
-from src.benchmark import BenchmarkHistory, format_speed, run_benchmark
 from src.agent_bench import AgentBenchHistory, default_suite, run_suite
-from src.regression_test import (
-    RegressionHistory,
-    default_cases,
-    format_report,
-    load_recorded,
-    record_outputs,
-    replay_outputs,
-    save_recorded,
-)
+from src.benchmark import BenchmarkHistory, format_speed, run_benchmark
 from src.cloud_model import (
     CLOUD_PROVIDER,
     CloudChatModel,
@@ -114,7 +97,19 @@ from src.cloud_model import (
     fetch_models,
     provider_presets,
 )
+from src.coding_agent import LocalCodingAgent, parse_tool_call
+from src.config_validation import (
+    validate_app_state,
+    validate_cloud_credentials,
+    validate_mcp_config,
+)
 from src.file_index import FileIndex
+from src.hf_models import (
+    GgufFile,
+    download_gguf_file,
+    resolve_endpoint,
+    search_gguf_files,
+)
 from src.model_advisor import (
     assess_speed_risk,
     classify_complexity,
@@ -125,6 +120,8 @@ from src.model_advisor import (
     recommend_gpu_layers_for_path,
     recommend_quantization,
 )
+from src.plugins import PluginManager
+from src.policy import PolicyEngine
 from src.pr_creation import (
     create_pull_request,
     current_branch,
@@ -133,13 +130,15 @@ from src.pr_creation import (
     parse_remote_url,
     remote_url,
 )
-from src.hf_models import (
-    GgufFile,
-    download_gguf_file,
-    resolve_endpoint,
-    search_gguf_files,
+from src.regression_test import (
+    RegressionHistory,
+    default_cases,
+    format_report,
+    load_recorded,
+    record_outputs,
+    replay_outputs,
+    save_recorded,
 )
-from src.policy import PolicyEngine
 
 try:
     from src.mcp_client import MCPClient, create_mcp_client
@@ -164,12 +163,12 @@ except ImportError:
 # `mcp` package is not installed, so the skills manager and marketplace still
 # work.
 try:
-    from src.skills_manager import Skill, SkillsManager, remove_skill_dir
     from src.skill_marketplace import (
         install_skill,
         installed_skills,
         load_skill_registry,
     )
+    from src.skills_manager import Skill, SkillsManager, remove_skill_dir
 
     SKILLS_AVAILABLE = True
 except ImportError:
@@ -2104,7 +2103,7 @@ class SettingsDialog(QDialog):
                 },
             )
         idx = self.cloud_provider_combo.findText(active) if active else -1
-        self.cloud_provider_combo.setCurrentIndex(idx if idx >= 0 else 0)
+        self.cloud_provider_combo.setCurrentIndex(max(idx, 0))
         self.cloud_provider_combo.blockSignals(False)
         self._refresh_provider_list(self.cloud_provider_combo.currentIndex())
         self._on_cloud_provider_changed(self.cloud_provider_combo.currentIndex())

@@ -49,7 +49,6 @@ def test_rejected_model_path_shows_warning(dialog, monkeypatch):
 
     def _warning(*args, **kwargs):
         warnings.append(args)
-        return None
 
     monkeypatch.setattr("src.app.QMessageBox.warning", _warning)
     dialog._start_benchmark()

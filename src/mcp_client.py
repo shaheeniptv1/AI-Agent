@@ -9,7 +9,7 @@ import threading
 import time
 from contextlib import AsyncExitStack
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
@@ -20,17 +20,17 @@ class MCPClient:
 
     def __init__(self, config_path: str | Path = "mcp_servers.json"):
         self.config_path = Path(config_path)
-        self.sessions: Dict[str, ClientSession] = {}
-        self.server_processes: Dict[str, subprocess.Popen] = {}
-        self._exit_stacks: Dict[str, AsyncExitStack] = {}
-        self._tools_cache: Dict[str, List[Dict[str, Any]]] = {}
-        self._server_configs: Dict[str, Dict[str, Any]] = {}
-        self._ping_times: Dict[str, float] = {}
-        self._last_errors: Dict[str, str] = {}
+        self.sessions: dict[str, ClientSession] = {}
+        self.server_processes: dict[str, subprocess.Popen] = {}
+        self._exit_stacks: dict[str, AsyncExitStack] = {}
+        self._tools_cache: dict[str, list[dict[str, Any]]] = {}
+        self._server_configs: dict[str, dict[str, Any]] = {}
+        self._ping_times: dict[str, float] = {}
+        self._last_errors: dict[str, str] = {}
         self._loop: asyncio.AbstractEventLoop | None = None
         self._loop_thread_id: int | None = None
 
-    def load_config(self) -> Dict[str, Any]:
+    def load_config(self) -> dict[str, Any]:
         """Load MCP server configuration."""
         if not self.config_path.exists():
             return {"servers": {}}
@@ -39,13 +39,13 @@ class MCPClient:
         except json.JSONDecodeError:
             return {"servers": {}}
 
-    def save_config(self, config: Dict[str, Any]) -> None:
+    def save_config(self, config: dict[str, Any]) -> None:
         """Save MCP server configuration."""
         self.config_path.write_text(
             json.dumps(config, ensure_ascii=False, indent=2), encoding="utf-8"
         )
 
-    async def connect_server(self, name: str, server_config: Dict[str, Any]) -> bool:
+    async def connect_server(self, name: str, server_config: dict[str, Any]) -> bool:
         """Connect to an MCP server.
 
         Sessions are kept alive on the event loop that calls this method; all
@@ -121,7 +121,7 @@ class MCPClient:
             except Exception:
                 pass
 
-    async def connect_all(self) -> Dict[str, bool]:
+    async def connect_all(self) -> dict[str, bool]:
         """Connect to all configured servers."""
         config = self.load_config()
         results = {}
@@ -134,7 +134,7 @@ class MCPClient:
         for name in list(self.sessions.keys()):
             await self.disconnect_server(name)
 
-    def get_all_tools(self) -> List[Dict[str, Any]]:
+    def get_all_tools(self) -> list[dict[str, Any]]:
         """Get all tools from all connected servers."""
         all_tools = []
         for server_name, tools in self._tools_cache.items():
@@ -144,7 +144,7 @@ class MCPClient:
                 all_tools.append(tool_copy)
         return all_tools
 
-    def split_tool_name(self, tool_name: str) -> tuple[Optional[str], str]:
+    def split_tool_name(self, tool_name: str) -> tuple[str | None, str]:
         """Split a possibly namespaced tool name into ``(server, tool)``.
 
         Namespaced names have the form ``<server>.<tool>`` (the same format the
@@ -186,7 +186,7 @@ class MCPClient:
         self,
         server_name: str,
         tool_name: str,
-        arguments: Dict[str, Any],
+        arguments: dict[str, Any],
         read_timeout_seconds: float | None = 60.0,
     ) -> Any:
         """Call a tool on a specific MCP server.
@@ -227,7 +227,7 @@ class MCPClient:
         self,
         server_name: str,
         tool_name: str,
-        arguments: Dict[str, Any],
+        arguments: dict[str, Any],
         read_timeout_seconds: float | None,
     ) -> Any:
         """Execute a single tool call on a connected session."""
@@ -277,7 +277,7 @@ class MCPClient:
         await self.disconnect_server(name)
         return await self.connect_server(name, config)
 
-    def get_health(self) -> List[Dict[str, Any]]:
+    def get_health(self) -> list[dict[str, Any]]:
         """Snapshot of per-server health: connectivity, latency, last error."""
         health = []
         for name in self._server_configs:
@@ -291,7 +291,7 @@ class MCPClient:
             )
         return health
 
-    def find_server_for_tool(self, tool_name: str) -> Optional[str]:
+    def find_server_for_tool(self, tool_name: str) -> str | None:
         """Find which connected server exposes a tool with the given name.
 
         Namespaced names (``<server>.<tool>``) resolve to that server. Bare
@@ -308,7 +308,7 @@ class MCPClient:
         return None
 
     def call_tool_sync(
-        self, server_name: str, tool_name: str, arguments: Dict[str, Any]
+        self, server_name: str, tool_name: str, arguments: dict[str, Any]
     ) -> Any:
         """Synchronously call a tool, running on the loop that owns the sessions.
 

@@ -37,9 +37,10 @@ import json
 import os
 import sys
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 APP_NAME = "AI-Agent"
 
@@ -271,7 +272,7 @@ class PluginManager:
             result = tool.function(**kwargs)
         except PluginToolError:
             raise
-        except Exception as exc:  # noqa: BLE001 - surface any tool failure to the agent
+        except Exception as exc:
             raise PluginToolError(f"Plugin tool '{name}' raised: {exc}") from exc
         return _format_result(result)
 

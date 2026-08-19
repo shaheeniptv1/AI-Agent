@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any
 
 try:
     import httpx
@@ -26,11 +26,11 @@ def _entry(
     title: str,
     description: str,
     command: str,
-    args: List[str],
-    env_hint: List[str],
+    args: list[str],
+    env_hint: list[str],
     home: str,
     note: str = "",
-) -> Dict[str, Any]:
+) -> dict[str, Any]:
     return {
         "name": name,
         "title": title,
@@ -43,7 +43,7 @@ def _entry(
     }
 
 
-CURATED: List[Dict[str, Any]] = [
+CURATED: list[dict[str, Any]] = [
     _entry(
         "memory",
         "Memory (knowledge graph)",
@@ -141,14 +141,14 @@ CURATED: List[Dict[str, Any]] = [
 ]
 
 
-def load_registry() -> List[Dict[str, Any]]:
+def load_registry() -> list[dict[str, Any]]:
     """Return the bundled curated registry (works offline)."""
     return [dict(entry) for entry in CURATED]
 
 
 def fetch_remote_registry(
     timeout: float = 15.0, url: str = REGISTRY_URL
-) -> List[Dict[str, Any]]:
+) -> list[dict[str, Any]]:
     """Fetch an MCP registry JSON document, returning normalized entries.
 
     Defaults to the official registry URL; pass ``url`` to point at a
@@ -163,7 +163,7 @@ def fetch_remote_registry(
     )
     resp.raise_for_status()
     payload = resp.json()
-    entries: List[Dict[str, Any]] = []
+    entries: list[dict[str, Any]] = []
     for name, spec in payload.items():
         if not isinstance(spec, dict):
             continue
@@ -185,7 +185,7 @@ def fetch_remote_registry(
     return entries
 
 
-def installed_names(config_path: str | Path) -> List[str]:
+def installed_names(config_path: str | Path) -> list[str]:
     """Names of servers currently present in the config file."""
     try:
         config = json.loads(Path(config_path).read_text(encoding="utf-8"))
@@ -197,7 +197,7 @@ def installed_names(config_path: str | Path) -> List[str]:
 def install_to_config(
     config_path: str | Path,
     name: str,
-    config: Dict[str, Any],
+    config: dict[str, Any],
     *,
     overwrite: bool = False,
 ) -> bool:

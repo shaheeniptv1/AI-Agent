@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Optional
 
 
 @dataclass
@@ -18,7 +17,7 @@ class ProjectProfile:
     notes: str = ""
 
     @staticmethod
-    def load(path: str | Path) -> Optional[ProjectProfile]:
+    def load(path: str | Path) -> ProjectProfile | None:
         """Load a profile from a JSON file, or None when missing or invalid."""
         profile_path = Path(path)
         if not profile_path.exists():

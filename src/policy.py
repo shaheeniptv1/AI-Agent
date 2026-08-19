@@ -5,7 +5,7 @@ import json
 import re
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 
 @dataclass
@@ -37,7 +37,7 @@ class PolicyEngine:
 
     def __init__(
         self,
-        rules: Optional[dict[str, Any]] = None,
+        rules: dict[str, Any] | None = None,
         config_path: str | Path | None = None,
     ):
         self.rules: dict[str, Any] = dict(rules or {})

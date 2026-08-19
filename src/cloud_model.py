@@ -10,7 +10,8 @@ runs unchanged when a cloud provider is selected.
 from __future__ import annotations
 
 import json
-from typing import Any, Callable, Iterator, NoReturn
+from collections.abc import Callable, Iterator
+from typing import Any, NoReturn
 from urllib.parse import urlparse
 
 import httpx

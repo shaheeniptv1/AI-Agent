@@ -9,10 +9,10 @@ import shlex
 import subprocess
 import sys
 import time
-from datetime import datetime, timezone
 from dataclasses import dataclass
+from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from src.import_management import (
     insert_import,
@@ -32,8 +32,10 @@ from src.pr_creation import (
 from src.project_profile import ProjectProfile
 from src.tool_call import (
     ToolCallParseResult,
-    parse_tool_call as parse_tool_call_typed,
     parse_tool_call_result,
+)
+from src.tool_call import (
+    parse_tool_call as parse_tool_call_typed,
 )
 
 try:
@@ -43,9 +45,9 @@ except ImportError:
     GrepMatch = None  # type: ignore[assignment,misc]
 
 try:
+    from src.ast_tools import ASTTools
     from src.mcp_client import MCPClient
     from src.skills_manager import SkillsManager
-    from src.ast_tools import ASTTools
 
     MCP_AVAILABLE = True
 except ImportError:
@@ -433,8 +435,7 @@ class WorkspaceTools:
 
     def git_log(self, count: int = 10) -> ToolResult:
         """Recent commit history as oneline entries."""
-        if count < 1:
-            count = 1
+        count = max(count, 1)
         return self._git("log", "--oneline", "-n", str(count))
 
     def git_commit(self, message: str) -> ToolResult:
@@ -859,8 +860,8 @@ class WorkspaceTools:
 
 
 def build_system_prompt(
-    mcp_client: Optional[MCPClient] = None,
-    skills_manager: Optional[SkillsManager] = None,
+    mcp_client: MCPClient | None = None,
+    skills_manager: SkillsManager | None = None,
     planning_mode: bool = False,
     chain_of_thought: bool = False,
     task_decomposition: bool = False,

@@ -34,10 +34,11 @@ import shlex
 import subprocess
 import tempfile
 import time
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Optional
+from typing import Any
 
 CheckFn = Callable[[Path], bool]
 Solver = Callable[[str, Path], None]
@@ -154,8 +155,8 @@ def check_command_output(
 def run_task(
     task: AgentBenchTask,
     solve: Solver,
-    workspace: Optional[str | Path] = None,
-    progress: Optional[Callable[[str], None]] = None,
+    workspace: str | Path | None = None,
+    progress: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
     """Run one benchmark task and score it.
 
@@ -180,7 +181,7 @@ def run_task(
         progress(f"Running: {task.name}")
 
     started = time.monotonic()
-    error: Optional[str] = None
+    error: str | None = None
     try:
         solve(task.prompt, task_dir)
     except Exception as exc:  # noqa: BLE001 - a solver crash is a task failure
@@ -189,7 +190,7 @@ def run_task(
 
     check_results: list[dict[str, Any]] = []
     for check in task.checks:
-        check_error: Optional[str] = None
+        check_error: str | None = None
         passed = False
         try:
             passed = bool(check.fn(task_dir))
@@ -217,8 +218,8 @@ def run_task(
 def run_suite(
     tasks: list[AgentBenchTask],
     solve: Solver,
-    workspace: Optional[str | Path] = None,
-    progress: Optional[Callable[[str], None]] = None,
+    workspace: str | Path | None = None,
+    progress: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
     """Run every task and aggregate into a single scored report."""
     results = [run_task(task, solve, workspace=workspace, progress=progress) for task in tasks]

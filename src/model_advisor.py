@@ -13,9 +13,10 @@ import ctypes
 import math
 import re
 import subprocess
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Iterable, Optional
+from typing import Any
 
 # Bytes per parameter for common llama.cpp quantizations (approx, incl. ~0.1
 # overhead for the non-quantized parts of the graph and KV cache headroom).
@@ -120,20 +121,20 @@ _COMPLEXITY_MARKERS = [
 
 @dataclass
 class HardwareInfo:
-    ram_gb: Optional[float] = None
+    ram_gb: float | None = None
     gpu_name: str = ""
-    vram_gb: Optional[float] = None
+    vram_gb: float | None = None
 
     @property
     def has_gpu(self) -> bool:
         return bool(self.gpu_name)
 
 
-def detect_ram_gb() -> Optional[float]:
+def detect_ram_gb() -> float | None:
     """Total physical RAM in GB, or None when it cannot be determined."""
     if ctypes.windll is not None:  # Windows
         try:
-            class _MEMORYSTATUSEX(ctypes.Structure):  # noqa: N801
+            class _MEMORYSTATUSEX(ctypes.Structure):
                 _fields_ = [
                     ("dwLength", ctypes.c_ulong),
                     ("dwMemoryLoad", ctypes.c_ulong),
@@ -206,8 +207,8 @@ def estimate_size_gb(param_billions: float, quant: str) -> float:
 
 
 def recommend_quantization(
-    ram_gb: Optional[float],
-    vram_gb: Optional[float],
+    ram_gb: float | None,
+    vram_gb: float | None,
     param_billions: float,
 ) -> dict[str, Any]:
     """Recommend a quantization that fits available memory, best quality first."""
@@ -244,7 +245,7 @@ def recommend_quantization(
 
 
 def recommend_gpu_layers(
-    vram_gb: Optional[float],
+    vram_gb: float | None,
     model_size_gb: float,
     total_layers: int,
 ) -> int:
@@ -260,8 +261,8 @@ def recommend_gpu_layers(
 
 def recommend_gpu_layers_for_path(
     model_path: str | Path,
-    vram_gb: Optional[float],
-    size_gb: Optional[float] = None,
+    vram_gb: float | None,
+    size_gb: float | None = None,
 ) -> dict[str, Any]:
     """Recommended GPU layers for a GGUF file, from its real size and layers.
 
@@ -325,12 +326,12 @@ def recommend_gpu_layers_for_path(
     }
 
 
-def quant_from_filename(name: str) -> Optional[str]:
+def quant_from_filename(name: str) -> str | None:
     match = _QUANT_RE.search(name)
     return match.group(1) if match else None
 
 
-def parse_param_billions(name: str) -> Optional[float]:
+def parse_param_billions(name: str) -> float | None:
     """Extract the parameter count from a model filename like 'llama-7b' -> 7.0."""
     match = re.search(r"\b(\d+(?:\.\d+)?)[bB]\b", name)
     if not match:
@@ -338,7 +339,7 @@ def parse_param_billions(name: str) -> Optional[float]:
     return float(match.group(1))
 
 
-def _estimated_size_gb(name: str) -> Optional[float]:
+def _estimated_size_gb(name: str) -> float | None:
     """Approximate model weight size in GB from the filename alone.
 
     Uses the quantization's bytes-per-parameter when known, else defaults to
@@ -361,7 +362,7 @@ def _estimated_size_gb(name: str) -> Optional[float]:
 
 def assess_speed_risk(
     name: str,
-    hardware: Optional[HardwareInfo] = None,
+    hardware: HardwareInfo | None = None,
 ) -> dict[str, Any]:
     """Judge whether a GGUF model is likely to be impractically slow.
 
@@ -373,7 +374,7 @@ def assess_speed_risk(
     if hardware is None:
         hardware = detect_hardware()
     reasons: list[str] = []
-    risk: Optional[str] = None
+    risk: str | None = None
 
     low = _LOW_BIT_RE.search(name)
     if low:
@@ -505,7 +506,7 @@ def _quality_by_path(history: Iterable[dict[str, Any]]) -> dict[str, float]:
 def score_model(
     model: dict[str, Any],
     task_type: str,
-    quality: Optional[float] = None,
+    quality: float | None = None,
 ) -> float:
     """0-100 score: quality from benchmarks when known, else size heuristic."""
     if quality is not None:
@@ -526,8 +527,8 @@ def pick_best_model(
     prompt: str,
     models: Iterable[dict[str, Any]],
     history: Iterable[dict[str, Any]] | None = None,
-    task_type: Optional[str] = None,
-) -> Optional[dict[str, Any]]:
+    task_type: str | None = None,
+) -> dict[str, Any] | None:
     """Pick the best-fitting model for a prompt from available ones."""
     model_list = list(models)
     if not model_list:

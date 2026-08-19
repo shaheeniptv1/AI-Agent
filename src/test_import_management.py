@@ -1,7 +1,6 @@
 """Tests for type-aware import management and the pyright typecheck tool."""
 
 import shutil
-
 from pathlib import Path
 
 from src.coding_agent import WorkspaceTools

@@ -1,8 +1,8 @@
 from types import SimpleNamespace
 
 from src.hf_models import (
-    GgufFile,
     HF_MIRROR_ENDPOINT,
+    GgufFile,
     extract_gguf_files,
     format_bytes,
     resolve_endpoint,

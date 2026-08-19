@@ -11,8 +11,8 @@ from __future__ import annotations
 import ast
 import builtins
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Callable, Optional
 
 BUILTIN_NAMES = frozenset(dir(builtins))
 
@@ -134,9 +134,7 @@ def missing_names(content: str) -> set[str]:
             for target in node.targets:
                 if isinstance(target, ast.Name):
                     defined.add(target.id)
-        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-            defined.add(node.target.id)
-        elif isinstance(node, (ast.For, ast.AsyncFor)) and isinstance(
+        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name) or isinstance(node, (ast.For, ast.AsyncFor)) and isinstance(
             node.target, ast.Name
         ):
             defined.add(node.target.id)
@@ -178,7 +176,7 @@ def insert_import(content: str, statement: str) -> str:
         return content
 
     i = 0
-    marker: Optional[str] = None
+    marker: str | None = None
     while i < len(lines):
         line = lines[i]
         if i == 0 and (line.startswith("#!") or line.startswith("# -*-") or line.startswith("# coding:")):

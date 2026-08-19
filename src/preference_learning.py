@@ -8,7 +8,7 @@ sessions already know the user's conventions without being told again.
 from __future__ import annotations
 
 import re
-from typing import Iterable
+from collections.abc import Iterable
 
 # Sentences / subjects that carry no durable preference; skip them.
 GENERIC_SUBJECTS = frozenset(

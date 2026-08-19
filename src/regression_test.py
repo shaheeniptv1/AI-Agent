@@ -25,10 +25,11 @@ from __future__ import annotations
 
 import difflib
 import json
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Callable, Iterator, Optional
+from typing import Any
 
 _MODES = ("exact", "normalized", "similar")
 
@@ -53,7 +54,7 @@ class RecordedCase:
         return {"prompt": self.prompt, "recorded": self.recorded}
 
     @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> "RecordedCase":
+    def from_dict(cls, data: dict[str, Any]) -> RecordedCase:
         return cls(prompt=str(data.get("prompt", "")), recorded=str(data.get("recorded", "")))
 
 
@@ -93,10 +94,10 @@ def _complete(
 
 def record_outputs(
     llm: Any,
-    cases: Optional[list[str]] = None,
+    cases: list[str] | None = None,
     max_tokens: int = 128,
     temperature: float = 0.0,
-    progress: Optional[Callable[[str], None]] = None,
+    progress: Callable[[str], None] | None = None,
 ) -> list[RecordedCase]:
     """Record the model's responses to ``cases`` as the golden baseline."""
     records: list[RecordedCase] = []
@@ -167,7 +168,7 @@ def replay_outputs(
     threshold: float = 0.9,
     max_tokens: int = 128,
     temperature: float = 0.0,
-    progress: Optional[Callable[[str], None]] = None,
+    progress: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
     """Replay recorded prompts and score the current output against the baseline."""
     if mode not in _MODES:
@@ -177,7 +178,7 @@ def replay_outputs(
         if progress:
             progress(f"Replaying: {case.prompt[:60]!r}")
         actual = ""
-        error: Optional[str] = None
+        error: str | None = None
         try:
             actual = _complete(llm, case.prompt, max_tokens, temperature)
         except Exception as exc:  # noqa: BLE001 - a crashing model is a failure
@@ -218,7 +219,7 @@ def run_regression(
     mode: str = "normalized",
     threshold: float = 0.9,
     temperature: float = 0.0,
-    progress: Optional[Callable[[str], None]] = None,
+    progress: Callable[[str], None] | None = None,
 ) -> dict[str, Any]:
     """Load a GGUF model and replay it against a recorded golden baseline."""
     from llama_cpp import Llama
