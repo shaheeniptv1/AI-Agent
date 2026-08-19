@@ -12,7 +12,7 @@ A native **PySide6 desktop coding agent** that runs a local GGUF language model 
 - Configurable context size, GPU layers, temperature, and tool-step limit.
 - Model inference runs on a worker thread so the interface remains responsive.
 - The loaded model is reused between prompts until model settings change.
-- Search Hugging Face's GGUF catalog from Settings and download a selected file directly into the per-user models folder (`%LOCALAPPDATA%\ShaheenCodeingAgent\models` on Windows).
+- Search Hugging Face's GGUF catalog from Settings and download a selected file directly into the `models` folder at the project root.
 - Optional Hugging Face token support for private or gated repositories; the token is not saved.
 - **MCP (Model Context Protocol) Support**: Connect to external MCP servers to extend agent capabilities.
 - **Skills System**: Load specialized skills for specific tasks and workflows.
@@ -32,12 +32,16 @@ If `llama-cpp-python` needs to compile, install Visual Studio Build Tools with t
 
 ## Add a local model
 
-Put an instruction-tuned GGUF model in the per-user models folder (on
-Windows `%LOCALAPPDATA%\ShaheenCodeingAgent\models`):
+Put an instruction-tuned GGUF model in the `models` folder at the project
+root:
 
 ```text
-%LOCALAPPDATA%\ShaheenCodeingAgent\models\your-coder-model.gguf
+<project root>\models\your-coder-model.gguf
 ```
+
+The models folder defaults to `<project root>/models` and can be changed
+from **Settings → Models folder** (or the `models_dir` key in
+`app_state.json`).
 
 Coder/instruct models in the 3B–8B range are a practical starting point. Choose a quantization that fits your RAM or VRAM.
 
@@ -47,7 +51,7 @@ You can also download a model inside the app:
 2. Search for a model, such as `coder instruct` or `Qwen coder`.
 3. Select a `.gguf` file. The file size is shown when Hugging Face provides it.
 4. Click **Download selected** and confirm.
-5. The file is saved under `<models folder>/<owner>--<repository>/` in the per-user data directory and automatically selected.
+5. The file is saved under `<models folder>/<owner>--<repository>/` (the project-root `models` folder by default) and automatically selected.
 
 Downloads use Hugging Face's local metadata/cache behavior, so existing current files are reused. Public models do not need a token. Enter a Hugging Face token only for a private or gated repository; it remains in memory and is not saved by this app.
 

@@ -235,7 +235,7 @@ REGRESSION_FILE = CONFIG_DIR / "regression_reports.json"
 REGRESSION_GOLDEN_FILE = CONFIG_DIR / "regression_golden.json"
 MODELS_CACHE_FILE = CONFIG_DIR / "models_cache.json"
 PLUGINS_DIR = CONFIG_DIR / "plugins"
-MODELS_DIR = Path(r"d:\github\MODELS")
+MODELS_DIR = APP_DIR / "models"
 
 
 def set_models_dir(path: str | Path) -> None:
@@ -311,8 +311,12 @@ def _migrate_legacy_data() -> None:
                 pass
 
     # Models: move GGUF files (skip non-model content and existing targets).
+    # Skip when the default models location *is* the project-root folder
+    # (APP_DIR / "models") — in that configuration the user wants models to
+    # stay inside the project, so the legacy relocation into DATA_DIR must
+    # not pull them out on first launch.
     old_models = APP_DIR / "models"
-    if old_models.is_dir():
+    if old_models.is_dir() and MODELS_DIR != old_models:
         for src in sorted(old_models.rglob("*.gguf")):
             dst = DATA_DIR / "models" / src.relative_to(old_models)
             if dst.exists():
