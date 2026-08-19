@@ -1,0 +1,26 @@
+__pycache__/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.venv/
+venv/
+
+# App data / secrets / logs
+app_state.json
+cloud_credentials.json
+terminal_logs/
+.agent-audit.jsonl
+.freebuff/
+
+# Generated lint/type reports and boilerplate
+Errors.md
+
+# Model weights and downloaded assets (too large for git)
+models/*
+!models/.gitkeep
+*.gguf
+
+# Workspace contents (user data)
+workspace/*
+!workspace/.gitkeep
+!workspace/.gitkeep
