@@ -41,7 +41,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
-APP_NAME = "ShaheenCodeingAgent"
+APP_NAME = "AI-Agent"
 
 
 class PluginLoadError(Exception):

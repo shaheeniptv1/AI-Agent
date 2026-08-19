@@ -74,7 +74,7 @@ While a task runs you can:
 - Click **Stop** to cooperatively cancel the agent between tool steps.
 - Click **Force reload model** to drop the cached model so it reloads from disk on the next run (useful after swapping a `.gguf` file or changing GPU settings).
 
-The agent's tool-call steps are streamed inline into the conversation as a running log. Conversation history and configuration are saved to a per-user config directory (on Windows `%APPDATA%\ShaheenCodeingAgent`, i.e. `C:\Users\<you>\AppData\Roaming\ShaheenCodeingAgent`) and restored on the next launch. On first run, settings from an older install are migrated automatically from the app folder; the app folder itself stays read-only-friendly.
+The agent's tool-call steps are streamed inline into the conversation as a running log. Conversation history and configuration are saved to a per-user config directory (on Windows `%APPDATA%\AI-Agent`, i.e. `C:\Users\<you>\AppData\Roaming\AI-Agent`) and restored on the next launch. On first run, settings from an older install are migrated automatically from the app folder; the app folder itself stays read-only-friendly.
 
 Example task:
 
@@ -181,7 +181,7 @@ python -m py_compile main.pyw src\app.py src\coding_agent.py src\hf_models.py sr
 - `gguf_meta.py` — GGUF metadata reader (architecture, layer count, name, params).
 - `test_coding_agent.py` and `test_hf_models.py` — offline unit tests.
 - `requirements.txt` — dependencies.
-- `app_state.json` — auto-saved conversation history and configuration, stored in the per-user config directory (`%APPDATA%\ShaheenCodeingAgent` on Windows, `~/Library/Application Support/ShaheenCodeingAgent` on macOS, `~/.config/ShaheenCodeingAgent` on Linux).
+- `app_state.json` — auto-saved conversation history and configuration, stored in the per-user config directory (`%APPDATA%\AI-Agent` on Windows, `~/Library/Application Support/AI-Agent` on macOS, `~/.config/AI-Agent` on Linux).
 - `mcp_servers.json` — MCP server configurations, also in the per-user config directory.
 - `AGENTS.md` — Agent configuration documentation.
 - `.opencode/skills/` — Skills directory.

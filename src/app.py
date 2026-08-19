@@ -165,16 +165,16 @@ except ImportError:
     remove_skill_dir = None  # type: ignore[assignment,misc]
 
 APP_DIR = Path(__file__).resolve().parent.parent
-APP_NAME = "ShaheenCodeingAgent"
+APP_NAME = "AI-Agent"
 CANCEL_SENTINEL = "(cancelled by user)"
 
 
 def _default_config_dir() -> Path:
     """Return the OS-standard per-user config directory for this app.
 
-    Windows:  %APPDATA%\\ShaheenCodeingAgent
-    macOS:    ~/Library/Application Support/ShaheenCodeingAgent
-    Linux:    $XDG_CONFIG_HOME/ShaheenCodeingAgent or ~/.config/ShaheenCodeingAgent
+    Windows:  %APPDATA%\\AI-Agent
+    macOS:    ~/Library/Application Support/AI-Agent
+    Linux:    $XDG_CONFIG_HOME/AI-Agent or ~/.config/AI-Agent
 
     Falls back to the app directory when no home/config location is
     available (e.g. portable/dev setups without a writable home).
@@ -200,15 +200,19 @@ def _default_config_dir() -> Path:
 def _default_data_dir() -> Path:
     """Return the OS-standard per-user data directory for this app.
 
-    Windows:  %LOCALAPPDATA%\\ShaheenCodeingAgent
-    macOS:    ~/Library/Application Support/ShaheenCodeingAgent
-    Linux:    $XDG_DATA_HOME/ShaheenCodeingAgent or ~/.local/share/ShaheenCodeingAgent
+    All app data (workspace, model cache, benchmarks, …) lives alongside the
+    config directory in the per-user *Roaming* profile so settings, cache and
+    other files share one location:
+
+    Windows:  %APPDATA%\\AI-Agent      (AppData\\Roaming\\AI-Agent)
+    macOS:    ~/Library/Application Support/AI-Agent
+    Linux:    $XDG_DATA_HOME/AI-Agent or ~/.local/share/AI-Agent
 
     Falls back to the app directory when no home/data location is
     available (e.g. portable/dev setups without a writable home).
     """
     if sys.platform == "win32":
-        base = os.environ.get("LOCALAPPDATA")
+        base = os.environ.get("APPDATA")
         if base:
             return Path(base) / APP_NAME
     elif sys.platform == "darwin":
@@ -1824,6 +1828,7 @@ class SettingsDialog(QDialog):
         models_dir_layout.setContentsMargins(0, 0, 0, 0)
         self.models_dir_edit = QLineEdit(str(MODELS_DIR))
         self.models_dir_edit.setPlaceholderText("Path to local GGUF models folder")
+        self.models_dir_edit.editingFinished.connect(self._on_models_dir_edited)
         models_dir_layout.addWidget(self.models_dir_edit, 1)
         browse_models = QPushButton("Browse...")
         browse_models.setToolTip("Select the folder containing .gguf model files")
@@ -1850,6 +1855,15 @@ class SettingsDialog(QDialog):
             self.models_dir_edit.setText(folder)
             set_models_dir(folder)
             self._main.refresh_models()
+            self._main._save_state()
+
+    def _on_models_dir_edited(self) -> None:
+        """Persist a manually typed models folder when the field loses focus."""
+        folder = self.models_dir_edit.text().strip()
+        if folder and Path(folder).is_dir() and folder != str(MODELS_DIR):
+            set_models_dir(folder)
+            self._main.refresh_models()
+            self._main._save_state()
 
     def _cloud_tab(self) -> QWidget:
         page = QWidget()

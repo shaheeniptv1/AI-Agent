@@ -195,16 +195,16 @@ load into the credentials file. Keys are sent only as
 `Authorization: Bearer <key>` to the configured base URL.
 
 All settings files live in a per-user config directory chosen with the OS
-standard: Windows `%APPDATA%\ShaheenCodeingAgent` (i.e. `C:\Users\<you>\AppData\Roaming\ShaheenCodeingAgent`), macOS
-`~/Library/Application Support/ShaheenCodeingAgent`, Linux
-`$XDG_CONFIG_HOME/ShaheenCodeingAgent` (or `~/.config/ShaheenCodeingAgent`),
+standard: Windows `%APPDATA%\AI-Agent` (i.e. `C:\Users\<you>\AppData\Roaming\AI-Agent`), macOS
+`~/Library/Application Support/AI-Agent`, Linux
+`$XDG_CONFIG_HOME/AI-Agent` (or `~/.config/AI-Agent`),
 falling back to the app directory. On first launch `_migrate_legacy_config`
 copies any settings left next to the app from older versions into that
 directory without overwriting newer files. Large per-user data (model
-downloads and the default workspace) lives in a matching data directory
-(Windows `%LOCALAPPDATA%\ShaheenCodeingAgent`, macOS
-`~/Library/Application Support/ShaheenCodeingAgent`, Linux
-`$XDG_DATA_HOME/ShaheenCodeingAgent` or `~/.local/share/ShaheenCodeingAgent`);
+downloads and the default workspace) lives in the same Roaming location
+(Windows `%APPDATA%\AI-Agent`, macOS
+`~/Library/Application Support/AI-Agent`, Linux
+`$XDG_DATA_HOME/AI-Agent` or `~/.local/share/AI-Agent`);
 `_migrate_legacy_data` moves the app's GGUF models and any non-placeholder
 workspace out of the app directory on first launch, and rewrites saved
 absolute paths in `app_state.json` to match.

@@ -289,10 +289,10 @@ TOOLS = [{"name": "echo", "description": "d", "function": echo}]
 @pytest.mark.parametrize(
     "platform, env, expected",
     [
-        ("win32", {"APPDATA": "C:\\\\Users\\\\me\\\\Roaming"}, Path("C:/Users/me/Roaming/ShaheenCodeingAgent/plugins")),
-        ("darwin", {"HOME": "/Users/me"}, Path("/Users/me/Library/Application Support/ShaheenCodeingAgent/plugins")),
-        ("linux", {"XDG_CONFIG_HOME": "/etc/xdg"}, Path("/etc/xdg/ShaheenCodeingAgent/plugins")),
-        ("linux", {"HOME": "/home/me"}, Path("/home/me/.config/ShaheenCodeingAgent/plugins")),
+        ("win32", {"APPDATA": "C:\\\\Users\\\\me\\\\Roaming"}, Path("C:/Users/me/Roaming/AI-Agent/plugins")),
+        ("darwin", {"HOME": "/Users/me"}, Path("/Users/me/Library/Application Support/AI-Agent/plugins")),
+        ("linux", {"XDG_CONFIG_HOME": "/etc/xdg"}, Path("/etc/xdg/AI-Agent/plugins")),
+        ("linux", {"HOME": "/home/me"}, Path("/home/me/.config/AI-Agent/plugins")),
     ],
 )
 def test_default_plugins_dir_follows_config_dir(

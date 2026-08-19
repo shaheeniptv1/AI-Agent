@@ -80,7 +80,7 @@ except ImportError:  # pragma: no cover - skills are optional
     SkillsManager = None  # type: ignore[assignment,misc]
 
 API_VERSION = "1.0.0"
-SERVER_NAME = "ShaheenCodeingAgent API"
+SERVER_NAME = "AI-Agent API"
 WS_GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 
 # Informational list of the built-in tools dispatched by LocalCodingAgent

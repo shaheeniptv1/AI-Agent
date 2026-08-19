@@ -7,7 +7,7 @@ import pytest
 
 import src.app as app_module
 
-APP_NAME = "ShaheenCodeingAgent"
+APP_NAME = "AI-Agent"
 
 
 def test_windows_config_dir_uses_appdata(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -56,19 +56,19 @@ def test_settings_files_live_under_config_dir() -> None:
     assert app_module.BENCHMARK_FILE.parent == app_module.CONFIG_DIR
 
 
-def test_windows_data_dir_uses_localappdata(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_windows_data_dir_uses_appdata(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(app_module.sys, "platform", "win32")
-    monkeypatch.setenv("LOCALAPPDATA", r"C:\Users\someone\AppData\Local")
+    monkeypatch.setenv("APPDATA", r"C:\Users\someone\AppData\Roaming")
     assert app_module._default_data_dir() == Path(
-        r"C:\Users\someone\AppData\Local"
+        r"C:\Users\someone\AppData\Roaming"
     ) / APP_NAME
 
 
-def test_windows_data_dir_falls_back_without_localappdata(
+def test_windows_data_dir_falls_back_without_appdata(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(app_module.sys, "platform", "win32")
-    monkeypatch.delenv("LOCALAPPDATA", raising=False)
+    monkeypatch.delenv("APPDATA", raising=False)
     assert app_module._default_data_dir() == app_module.APP_DIR / APP_NAME
 
 
