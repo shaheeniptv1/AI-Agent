@@ -65,6 +65,30 @@ NVIDIA_MODEL_CATALOG: list[str] = [
 ]
 
 
+# Well-known Together AI hosted model IDs, kept as a curated offline snapshot
+# so "Detect" still returns a usable list when the live endpoint can't be
+# reached. Mirrors the NVIDIA catalog fallback above.
+TOGETHER_MODEL_CATALOG: list[str] = [
+    "meta-llama/Llama-3.3-70B-Instruct-Turbo",
+    "meta-llama/Llama-3.2-90B-Vision-Instruct-Turbo",
+    "meta-llama/Llama-3.1-8B-Instruct-Turbo",
+    "meta-llama/Llama-3.1-70B-Instruct-Turbo",
+    "meta-llama/Llama-3.1-405B-Instruct-Turbo",
+    "deepseek-ai/DeepSeek-V3",
+    "deepseek-ai/DeepSeek-R1",
+    "Qwen/Qwen2.5-72B-Instruct-Turbo",
+    "Qwen/Qwen2.5-7B-Instruct-Turbo",
+    "mistralai/Mixtral-8x7B-Instruct-v0.1",
+    "mistralai/Mistral-7B-Instruct-v0.1",
+    "google/gemma-2-27b-it",
+]
+
+
+def together_model_catalog() -> list[str]:
+    """The bundled known Together AI model catalog (offline fallback)."""
+    return list(TOGETHER_MODEL_CATALOG)
+
+
 def nvidia_model_catalog() -> list[str]:
     """The bundled known Nvidia NIM model catalog (offline fallback)."""
     return list(NVIDIA_MODEL_CATALOG)
@@ -94,7 +118,7 @@ def fallback_models(base_url: str, error: str, model_ids: list[str]) -> tuple[li
     if base in (NVIDIA_BASE_URL, NVIDIA_LEGACY_BASE_URL):
         return nvidia_model_catalog(), True
     if base == "https://api.together.xyz/v1":
-        return TOGETHER_MODEL_CATALOG(), True
+        return together_model_catalog(), True
     return model_ids, False
 
 

@@ -17,6 +17,7 @@ from src.cloud_model import (
     fetch_models,
     is_nvidia_endpoint,
     nvidia_model_catalog,
+    together_model_catalog,
 )
 
 
@@ -378,6 +379,18 @@ def test_fallback_models_nvidia_timeout_returns_catalog():
     assert used is True
     assert models == nvidia_model_catalog()
     assert "meta/llama-3.1-8b-instruct" in models
+
+
+def test_fallback_models_together_timeout_returns_catalog():
+    """A connect/timeout failure for Together's endpoint yields the bundled
+    catalog (marked as a fallback). Regression guard for the previously
+    undefined TOGETHER_MODEL_CATALOG NameError."""
+    models, used = fallback_models(
+        "https://api.together.xyz/v1", "Connection timed out (retried once)", []
+    )
+    assert used is True
+    assert models == together_model_catalog()
+    assert "meta-llama/Llama-3.3-70B-Instruct-Turbo" in models
 
 
 def test_fallback_models_other_endpoint_keeps_empty():
