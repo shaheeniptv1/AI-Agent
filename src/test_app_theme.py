@@ -1,7 +1,6 @@
 """UI tests for the dark/light theme toggle and its persistence."""
 
 import json
-from pathlib import Path
 
 import pytest
 

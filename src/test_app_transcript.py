@@ -1,7 +1,5 @@
 """Tests for the modern styled conversation transcript."""
 
-from pathlib import Path
-
 import pytest
 
 qtbot = pytest.importorskip("pytestqt")

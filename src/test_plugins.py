@@ -5,7 +5,6 @@ from pathlib import Path
 import pytest
 
 from src.plugins import (
-    PluginLoadError,
     PluginManager,
     PluginToolError,
     default_plugins_dir,

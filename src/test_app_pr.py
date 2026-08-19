@@ -1,7 +1,5 @@
 """UI tests for the pull request creation dialog."""
 
-from pathlib import Path
-
 import pytest
 
 qtbot = pytest.importorskip("pytestqt")

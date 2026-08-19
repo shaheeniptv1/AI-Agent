@@ -1,6 +1,5 @@
 """Tests for performance profiling (memory/CPU tracking)."""
 
-import time
 from pathlib import Path
 
 import pytest

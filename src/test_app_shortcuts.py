@@ -1,7 +1,5 @@
 """UI tests for keyboard shortcuts and the command palette."""
 
-from pathlib import Path
-
 import pytest
 
 qtbot = pytest.importorskip("pytestqt")

@@ -90,7 +90,6 @@ def test_scripting_console_history_navigation(qtbot, state_file):
     qtbot.wait(50)
 
     # Press Up to get last command
-    from PySide6.QtTest import QTest
     QTest.keyClick(dlg.input, Qt.Key.Key_Up)
     qtbot.wait(50)
     assert dlg.input.text() == "b = 2"

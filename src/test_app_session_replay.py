@@ -22,8 +22,6 @@ def state_file(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 
 def make_window(qtbot):
-    from src.app import MainWindow
-
     window = MainWindow()
     qtbot.addWidget(window)
     return window

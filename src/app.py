@@ -14,7 +14,6 @@ import webbrowser
 from datetime import datetime
 from pathlib import Path
 from typing import Any
-from urllib.parse import urlparse
 
 try:
     import psutil

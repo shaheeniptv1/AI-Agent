@@ -1,7 +1,5 @@
 """UI tests for the collapsible tool-call tree view."""
 
-from pathlib import Path
-
 import pytest
 
 qtbot = pytest.importorskip("pytestqt")
